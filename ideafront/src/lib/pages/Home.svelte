@@ -354,7 +354,10 @@
 
 <!-- Logos: grandes, ocupan casi todo el ancho (desde CMS) -->
 <section class="bg-white py-16 sm:py-20">
-  <div class="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:px-6">
+  <div
+    class="logos-grid mx-auto grid w-full max-w-7xl items-center gap-8 px-4 md:px-6"
+    style={`--logo-count: ${Math.max(1, Math.min(heroLogos.filter((logo) => logo?.src).length, 4))}`}
+  >
     {#each heroLogos as logo}
       {#if logo.src}
         <div class="flex min-w-0 items-center justify-center">
@@ -478,6 +481,30 @@
 </section>
 
 <style>
+  /* Mantiene el grupo de logos centrado aunque haya 1, 2 o 3 elementos. */
+  .logos-grid {
+    grid-template-columns: repeat(min(1, var(--logo-count)), minmax(0, 1fr));
+    justify-items: center;
+  }
+
+  @media (min-width: 640px) {
+    .logos-grid {
+      grid-template-columns: repeat(min(2, var(--logo-count)), minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .logos-grid {
+      grid-template-columns: repeat(min(3, var(--logo-count)), minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .logos-grid {
+      grid-template-columns: repeat(min(4, var(--logo-count)), minmax(0, 1fr));
+    }
+  }
+
   :global(.animate-card-in) {
     animation: card-in 240ms ease-out;
   }
