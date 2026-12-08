@@ -354,13 +354,10 @@
 
 <!-- Logos: grandes, ocupan casi todo el ancho (desde CMS) -->
 <section class="bg-white py-16 sm:py-20">
-  <div
-    class="logos-grid mx-auto grid w-full max-w-7xl items-center gap-8 px-4 md:px-6"
-    style={`--logo-count: ${Math.max(1, Math.min(heroLogos.filter((logo) => logo?.src).length, 4))}`}
-  >
+  <div class="logos-grid mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-8 px-4 md:px-6">
     {#each heroLogos as logo}
       {#if logo.src}
-        <div class="flex min-w-0 items-center justify-center">
+        <div class="logos-grid__item flex min-w-0 items-center justify-center">
           {#if logo.link}
             <a href={logo.link} class="flex min-w-0 w-full items-center justify-center" aria-label={logo.alt || 'Abrir enlace'}>
               <ImageWithSkeleton src={mediaUrl(logo.src)} alt={logo.alt || 'Logo'} className="h-auto max-h-32 w-auto max-w-full object-contain sm:max-h-36 md:max-h-40" wrapperClass="relative block min-h-[5rem] w-full" />
@@ -483,25 +480,28 @@
 <style>
   /* Mantiene el grupo de logos centrado aunque haya 1, 2 o 3 elementos. */
   .logos-grid {
-    grid-template-columns: repeat(min(1, var(--logo-count)), minmax(0, 1fr));
-    justify-items: center;
+    --logo-gap: 2rem;
+  }
+
+  .logos-grid__item {
+    width: 100%;
   }
 
   @media (min-width: 640px) {
-    .logos-grid {
-      grid-template-columns: repeat(min(2, var(--logo-count)), minmax(0, 1fr));
+    .logos-grid__item {
+      width: calc(50% - (var(--logo-gap) / 2));
     }
   }
 
   @media (min-width: 1024px) {
-    .logos-grid {
-      grid-template-columns: repeat(min(3, var(--logo-count)), minmax(0, 1fr));
+    .logos-grid__item {
+      width: calc(33.333333% - (var(--logo-gap) * 2 / 3));
     }
   }
 
   @media (min-width: 1536px) {
-    .logos-grid {
-      grid-template-columns: repeat(min(4, var(--logo-count)), minmax(0, 1fr));
+    .logos-grid__item {
+      width: calc(25% - (var(--logo-gap) * 3 / 4));
     }
   }
 
