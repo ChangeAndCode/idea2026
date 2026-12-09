@@ -23,6 +23,20 @@
     carouselIndex = (carouselIndex - 1 + carouselSlides.length) % carouselSlides.length;
   }
 
+  function handleCarouselKeydown(event) {
+    const target = event.target;
+    if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+
+    event.preventDefault();
+    const pageCount = Math.max(1, Math.ceil(carouselSlides.length / 3));
+    const currentPage = Math.floor(carouselIndex / 3);
+    const nextPage = event.key === 'ArrowRight'
+      ? Math.min(currentPage + 1, pageCount - 1)
+      : Math.max(currentPage - 1, 0);
+    carouselIndex = nextPage * 3;
+  }
+
   $: desktopPageStart = Math.floor(carouselIndex / 3) * 3;
   $: desktopSlides = carouselSlides.slice(desktopPageStart, desktopPageStart + 3).map((slide, offset) => ({
       slide,
@@ -388,7 +402,7 @@
 
 <!-- Tarjetas de contenido: una por fila en todos los tamaños -->
 <section class="bg-white px-4 pb-16 pt-2 sm:px-5 md:px-6">
-  <div class="mx-auto max-w-7xl">
+  <div class="mx-auto max-w-7xl" tabindex="0" role="region" aria-label="Carrusel de tarjetas" onkeydown={handleCarouselKeydown}>
     <div class="overflow-hidden py-6 md:hidden">
       <div
         class="flex touch-pan-y {isDragging ? 'transition-none' : 'transition-transform duration-300 ease-out'}"
