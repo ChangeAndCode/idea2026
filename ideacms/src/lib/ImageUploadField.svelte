@@ -55,7 +55,7 @@
     if (!f) return;
     uploading = true;
     try {
-      if (requiredWidth > 0 && requiredHeight > 0) {
+      if (false && requiredWidth > 0 && requiredHeight > 0) {
         const dimensions = await new Promise((resolve, reject) => {
           const image = new Image();
           image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });

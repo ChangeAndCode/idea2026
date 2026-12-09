@@ -9,6 +9,9 @@
   }
 
   let carouselIndex = 1;
+  let armedSlideIndex = null;
+  let desktopPageStart = 0;
+  let desktopSlides = [];
   let touchStartX = 0;
   let touchDeltaX = 0;
   let isDragging = false;
@@ -20,6 +23,41 @@
   function previousCarousel() {
     carouselIndex = (carouselIndex - 1 + carouselSlides.length) % carouselSlides.length;
   }
+
+  function selectCarouselSlide(index) {
+    carouselIndex = index;
+    if (armedSlideIndex !== index) armedSlideIndex = null;
+  }
+
+  function handleImageLinkClick(event, index) {
+    if (armedSlideIndex !== index) {
+      event.preventDefault();
+      armedSlideIndex = index;
+      carouselIndex = index;
+    } else {
+      armedSlideIndex = null;
+    }
+  }
+
+  function handleCarouselKeydown(event) {
+    const target = event.target;
+    if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+
+    event.preventDefault();
+    const pageCount = Math.max(1, Math.ceil(carouselSlides.length / 3));
+    const currentPage = Math.floor(carouselIndex / 3);
+    const nextPage = event.key === 'ArrowRight'
+      ? Math.min(currentPage + 1, pageCount - 1)
+      : Math.max(currentPage - 1, 0);
+    carouselIndex = nextPage * 3;
+  }
+
+  $: desktopPageStart = Math.floor(carouselIndex / 3) * 3;
+  $: desktopSlides = carouselSlides.slice(desktopPageStart, desktopPageStart + 3).map((slide, offset) => ({
+      slide,
+      index: desktopPageStart + offset,
+    }));
 
   function onTouchStart(event) {
     touchStartX = event.touches[0]?.clientX ?? 0;
@@ -354,10 +392,10 @@
 
 <!-- Logos: grandes, ocupan casi todo el ancho (desde CMS) -->
 <section class="bg-white py-16 sm:py-20">
-  <div class="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:px-6">
+  <div class="logos-grid mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-8 px-4 md:px-6">
     {#each heroLogos as logo}
       {#if logo.src}
-        <div class="flex min-w-0 items-center justify-center">
+        <div class="logos-grid__item flex min-w-0 items-center justify-center">
           {#if logo.link}
             <a href={logo.link} class="flex min-w-0 w-full items-center justify-center" aria-label={logo.alt || 'Abrir enlace'}>
               <ImageWithSkeleton src={mediaUrl(logo.src)} alt={logo.alt || 'Logo'} className="h-auto max-h-32 w-auto max-w-full object-contain sm:max-h-36 md:max-h-40" wrapperClass="relative block min-h-[5rem] w-full" />
@@ -380,7 +418,7 @@
 
 <!-- Tarjetas de contenido: una por fila en todos los tamaños -->
 <section class="bg-white px-4 pb-16 pt-2 sm:px-5 md:px-6">
-  <div class="mx-auto max-w-7xl">
+  <div class="mx-auto max-w-7xl" tabindex="0" role="region" aria-label="Carrusel de tarjetas" onkeydown={handleCarouselKeydown}>
     <div class="overflow-hidden py-6 md:hidden">
       <div
         class="flex touch-pan-y {isDragging ? 'transition-none' : 'transition-transform duration-300 ease-out'}"
@@ -406,7 +444,7 @@
         {:else}
           <div class="animate-card-in relative flex min-h-[280px] w-full items-center justify-center overflow-hidden rounded-2xl bg-idea-navy shadow-md">
             {#if slide.link}
-              <a href={slide.link} class="flex h-full w-full items-center justify-center" aria-label={slide.alt || 'Abrir enlace'}>
+              <a href={slide.link} onclick={(event) => handleImageLinkClick(event, i)} class="flex h-full w-full items-center justify-center" aria-label={armedSlideIndex === i ? 'Abrir enlace' : 'Seleccionar tarjeta'}>
                 <ImageWithSkeleton src={mediaUrl(slide.img || '')} alt={slide.alt || ''} className="h-full w-full max-h-[280px] object-contain" wrapperClass="relative block min-h-[16rem] w-full" />
               </a>
             {:else}
@@ -431,14 +469,15 @@
     </div>
 
     <div class="hidden items-end gap-4 py-6 md:flex md:gap-6 lg:gap-8">
-      {#each carouselSlides as slide, i}
+      {#each desktopSlides as item}
+        {@const slide = item.slide}
+        {@const i = item.index}
         <div
           role="button"
           tabindex="0"
           class="group flex min-w-0 cursor-pointer rounded-2xl bg-transparent p-0 text-left outline-none transition-all duration-500 focus:ring-2 focus:ring-idea-bright focus:ring-offset-2 {i === carouselIndex ? 'z-10 flex-[2]' : 'flex-1'}"
-          onmouseenter={() => (carouselIndex = i)}
-          onclick={() => (carouselIndex = i)}
-          onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); carouselIndex = i; } }}
+          onclick={() => selectCarouselSlide(i)}
+          onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCarouselSlide(i); } }}
         >
           {#if slide.type === 'info'}
             <div class="flex w-full flex-col justify-center rounded-2xl p-4 shadow-md {i === carouselIndex ? 'min-h-[380px] bg-gradient-to-br from-idea-navy to-idea-dark text-white shadow-xl ring-2 ring-idea-bright/30 md:min-h-[420px] md:p-8' : 'min-h-[260px] bg-slate-100 text-slate-700 md:p-5'}">
@@ -453,7 +492,7 @@
           {:else}
             <div class="relative flex w-full items-center justify-center overflow-hidden rounded-2xl shadow-md {i === carouselIndex ? 'min-h-[380px] bg-idea-navy shadow-xl ring-2 ring-idea-bright/30 md:min-h-[420px]' : 'min-h-[260px] bg-slate-100'}">
               {#if slide.link}
-                <a href={slide.link} class="flex h-full w-full items-center justify-center" aria-label={slide.alt || 'Abrir enlace'}>
+                <a href={slide.link} onclick={(event) => handleImageLinkClick(event, i)} class="flex h-full w-full items-center justify-center" aria-label={armedSlideIndex === i ? 'Abrir enlace' : 'Seleccionar tarjeta'}>
                   <ImageWithSkeleton src={mediaUrl(slide.img || '')} alt={slide.alt || ''} className="h-full w-full max-h-[420px] object-contain" wrapperClass="relative block min-h-[16rem] w-full" />
                 </a>
               {:else}
@@ -470,14 +509,44 @@
     </div>
 
     <div class="mt-8 hidden justify-center gap-2 md:flex">
-      {#each carouselSlides as _, i}
-        <button type="button" class="h-2 w-8 rounded-full transition {i === carouselIndex ? 'bg-idea-navy' : 'bg-slate-300'}" aria-label="Slide {i + 1}" onclick={() => (carouselIndex = i)}></button>
+      {#each carouselSlides as _, slideIndex}
+        {#if slideIndex % 3 === 0}
+          {@const pageIndex = slideIndex / 3}
+          <button type="button" class="h-2 w-8 rounded-full transition {desktopPageStart === slideIndex ? 'bg-idea-navy' : 'bg-slate-300'}" aria-label={`Grupo de tarjetas ${pageIndex + 1}`} onclick={() => (carouselIndex = slideIndex)}></button>
+        {/if}
       {/each}
     </div>
   </div>
 </section>
 
 <style>
+  /* Mantiene el grupo de logos centrado aunque haya 1, 2 o 3 elementos. */
+  .logos-grid {
+    --logo-gap: 2rem;
+  }
+
+  .logos-grid__item {
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .logos-grid__item {
+      width: calc(50% - (var(--logo-gap) / 2));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .logos-grid__item {
+      width: calc(33.333333% - (var(--logo-gap) * 2 / 3));
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .logos-grid__item {
+      width: calc(25% - (var(--logo-gap) * 3 / 4));
+    }
+  }
+
   :global(.animate-card-in) {
     animation: card-in 240ms ease-out;
   }
