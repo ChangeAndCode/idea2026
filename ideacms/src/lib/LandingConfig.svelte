@@ -532,7 +532,8 @@
           </button>
         </div>
       </div>
-      <p class="text-sm text-slate-500 mb-6">Tarjetas con imagen o solo texto. Ordena con ↑↓.</p>
+      <p class="text-sm text-slate-500 mb-2">Tarjetas con imagen o solo texto. Ordena con ↑↓.</p>
+      <p class="mb-6 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800">Para las tarjetas con imagen, sube archivos de <strong>1200 × 675 px</strong> (formato 16:9). El carrusel mantiene un tamaño fijo para mostrar siempre tres tarjetas en escritorio, aunque agregues más.</p>
       <ul class="space-y-4">
         {#each landing.carouselSlides as slide, i}
           <li class="rounded-lg border border-slate-200 bg-slate-50 p-4 transition-opacity {draggingSlide === i ? 'opacity-50' : ''}" draggable="true" ondragstart={() => (draggingSlide = i)} ondragover={(event) => event.preventDefault()} ondrop={() => dropSlide(i)} ondragend={() => (draggingSlide = null)}>
@@ -581,6 +582,8 @@
                   id="carousel-slide-img-{i}"
                   label="Imagen"
                   value={slide.img}
+                  requiredWidth={1200}
+                  requiredHeight={675}
                   onChange={(v) => setSlide(i, 'img', v)}
                 />
                 <label class="block">

@@ -9,6 +9,8 @@
   }
 
   let carouselIndex = 1;
+  let desktopPageStart = 0;
+  let desktopSlides = [];
   let touchStartX = 0;
   let touchDeltaX = 0;
   let isDragging = false;
@@ -20,6 +22,12 @@
   function previousCarousel() {
     carouselIndex = (carouselIndex - 1 + carouselSlides.length) % carouselSlides.length;
   }
+
+  $: desktopPageStart = Math.floor(carouselIndex / 3) * 3;
+  $: desktopSlides = carouselSlides.slice(desktopPageStart, desktopPageStart + 3).map((slide, offset) => ({
+      slide,
+      index: desktopPageStart + offset,
+    }));
 
   function onTouchStart(event) {
     touchStartX = event.touches[0]?.clientX ?? 0;
@@ -431,12 +439,13 @@
     </div>
 
     <div class="hidden items-end gap-4 py-6 md:flex md:gap-6 lg:gap-8">
-      {#each carouselSlides as slide, i}
+      {#each desktopSlides as item}
+        {@const slide = item.slide}
+        {@const i = item.index}
         <div
           role="button"
           tabindex="0"
           class="group flex min-w-0 cursor-pointer rounded-2xl bg-transparent p-0 text-left outline-none transition-all duration-500 focus:ring-2 focus:ring-idea-bright focus:ring-offset-2 {i === carouselIndex ? 'z-10 flex-[2]' : 'flex-1'}"
-          onmouseenter={() => (carouselIndex = i)}
           onclick={() => (carouselIndex = i)}
           onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); carouselIndex = i; } }}
         >
@@ -470,8 +479,11 @@
     </div>
 
     <div class="mt-8 hidden justify-center gap-2 md:flex">
-      {#each carouselSlides as _, i}
-        <button type="button" class="h-2 w-8 rounded-full transition {i === carouselIndex ? 'bg-idea-navy' : 'bg-slate-300'}" aria-label="Slide {i + 1}" onclick={() => (carouselIndex = i)}></button>
+      {#each carouselSlides as _, slideIndex}
+        {#if slideIndex % 3 === 0}
+          {@const pageIndex = slideIndex / 3}
+          <button type="button" class="h-2 w-8 rounded-full transition {desktopPageStart === slideIndex ? 'bg-idea-navy' : 'bg-slate-300'}" aria-label={`Grupo de tarjetas ${pageIndex + 1}`} onclick={() => (carouselIndex = slideIndex)}></button>
+        {/if}
       {/each}
     </div>
   </div>
