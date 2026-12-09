@@ -9,6 +9,7 @@
   }
 
   let carouselIndex = 1;
+  let armedSlideIndex = null;
   let desktopPageStart = 0;
   let desktopSlides = [];
   let touchStartX = 0;
@@ -21,6 +22,21 @@
 
   function previousCarousel() {
     carouselIndex = (carouselIndex - 1 + carouselSlides.length) % carouselSlides.length;
+  }
+
+  function selectCarouselSlide(index) {
+    carouselIndex = index;
+    if (armedSlideIndex !== index) armedSlideIndex = null;
+  }
+
+  function handleImageLinkClick(event, index) {
+    if (armedSlideIndex !== index) {
+      event.preventDefault();
+      armedSlideIndex = index;
+      carouselIndex = index;
+    } else {
+      armedSlideIndex = null;
+    }
   }
 
   function handleCarouselKeydown(event) {
@@ -428,7 +444,7 @@
         {:else}
           <div class="animate-card-in relative flex min-h-[280px] w-full items-center justify-center overflow-hidden rounded-2xl bg-idea-navy shadow-md">
             {#if slide.link}
-              <a href={slide.link} class="flex h-full w-full items-center justify-center" aria-label={slide.alt || 'Abrir enlace'}>
+              <a href={slide.link} onclick={(event) => handleImageLinkClick(event, i)} class="flex h-full w-full items-center justify-center" aria-label={armedSlideIndex === i ? 'Abrir enlace' : 'Seleccionar tarjeta'}>
                 <ImageWithSkeleton src={mediaUrl(slide.img || '')} alt={slide.alt || ''} className="h-full w-full max-h-[280px] object-contain" wrapperClass="relative block min-h-[16rem] w-full" />
               </a>
             {:else}
@@ -460,8 +476,8 @@
           role="button"
           tabindex="0"
           class="group flex min-w-0 cursor-pointer rounded-2xl bg-transparent p-0 text-left outline-none transition-all duration-500 focus:ring-2 focus:ring-idea-bright focus:ring-offset-2 {i === carouselIndex ? 'z-10 flex-[2]' : 'flex-1'}"
-          onclick={() => (carouselIndex = i)}
-          onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); carouselIndex = i; } }}
+          onclick={() => selectCarouselSlide(i)}
+          onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCarouselSlide(i); } }}
         >
           {#if slide.type === 'info'}
             <div class="flex w-full flex-col justify-center rounded-2xl p-4 shadow-md {i === carouselIndex ? 'min-h-[380px] bg-gradient-to-br from-idea-navy to-idea-dark text-white shadow-xl ring-2 ring-idea-bright/30 md:min-h-[420px] md:p-8' : 'min-h-[260px] bg-slate-100 text-slate-700 md:p-5'}">
@@ -476,7 +492,7 @@
           {:else}
             <div class="relative flex w-full items-center justify-center overflow-hidden rounded-2xl shadow-md {i === carouselIndex ? 'min-h-[380px] bg-idea-navy shadow-xl ring-2 ring-idea-bright/30 md:min-h-[420px]' : 'min-h-[260px] bg-slate-100'}">
               {#if slide.link}
-                <a href={slide.link} class="flex h-full w-full items-center justify-center" aria-label={slide.alt || 'Abrir enlace'}>
+                <a href={slide.link} onclick={(event) => handleImageLinkClick(event, i)} class="flex h-full w-full items-center justify-center" aria-label={armedSlideIndex === i ? 'Abrir enlace' : 'Seleccionar tarjeta'}>
                   <ImageWithSkeleton src={mediaUrl(slide.img || '')} alt={slide.alt || ''} className="h-full w-full max-h-[420px] object-contain" wrapperClass="relative block min-h-[16rem] w-full" />
                 </a>
               {:else}
